@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple To-Do List</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="container">
+        <h1>My To-Do List</h1>
+        <div class="input-section">
+            <input type="text" id="taskInput" placeholder="Add a new task...">
+            <button id="addButton">Add</button>
+        </div>
+        <ul id="taskList">
+            <!-- Tasks will be added here dynamically -->
+        </ul>
+        <div class="controls">
+            <button id="clearAllButton">Clear All</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
+
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f4f4f4;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+}
+
+.container {
+    background: #fff;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    width: 100%;
+    max-width: 400px;
+}
+
+h1 {
+    text-align: center;
+    color: #333;
+    margin-top: 0;
+}
+
+.input-section {
+    display: flex;
+    margin-bottom: 20px;
+}
+
+#taskInput {
+    flex-grow: 1;
+    padding: 10px;
+    font-size: 16px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+}
+
+#addButton {
+    padding: 10px 15px;
+    font-size: 16px;
+    border: none;
+    background-color: #5cb85c;
+    color: #fff;
+    border-radius: 5px;
+    cursor: pointer;
+    margin-left: 10px;
+    transition: background-color 0.2s ease;
+}
+
+#addButton:hover {
+    background-color: #4cae4c;
+}
+
+#taskList {
+    list-style: none;
+    padding: 0;
+}
+
+#taskList li {
+    background: #eee;
+    padding: 15px;
+    margin-bottom: 10px;
+    border-radius: 5px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: background 0.2s ease;
+}
+
+#taskList li.completed {
+    text-decoration: line-through;
+    color: #888;
+    background: #f9f9f9;
+}
+
+#taskList li .delete-btn {
+    background: #d9534f;
+    color: #fff;
+    border: none;
+    border-radius: 50%;
+    width: 25px;
+    height: 25px;
+    cursor: pointer;
+    text-align: center;
+    line-height: 25px;
+    transition: background-color 0.2s ease;
+}
+
+#taskList li .delete-btn:hover {
+    background-color: #c9302c;
+}
+
+.controls {
+    text-align: center;
+    margin-top: 20px;
+}
+
+#clearAllButton {
+    padding: 10px 20px;
+    font-size: 14px;
+    border: none;
+    background-color: #f0ad4e;
+    color: #fff;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+#clearAllButton:hover {
+    background-color: #ec971f;
+}
+
+
+// --- DOM Element References ---
+const taskInput = document.getElementById('taskInput');
+const addButton = document.getElementById('addButton');
+const taskList = document.getElementById('taskList');
+const clearAllButton = document.getElementById('clearAllButton');
+
+// --- Application State (Data Model) ---
+let tasks = [];
+
+// --- Helper Functions ---
+/**
+ * Renders the tasks from the `tasks` array to the DOM.
+ */
+function renderTasks() {
+    // Clear existing list items to prevent duplicates
+    taskList.innerHTML = '';
+
+    // Loop through the tasks array and create list items
+    tasks.forEach((task, index) => {
+        const li = document.createElement('li');
+        li.textContent = task.text;
+
+        // Add 'completed' class if the task is completed
+        if (task.completed) {
+            li.classList.add('completed');
+        }
+
+        // Add click listener to toggle task completion
+        li.addEventListener('click', () => {
+            toggleTaskCompletion(index);
+        });
+
+        // Create and append delete button
+        const deleteButton = document.createElement('button');
+        deleteButton.textContent = 'X';
+        deleteButton.classList.add('delete-btn');
+        deleteButton.addEventListener('click', (event) => {
+            event.stopPropagation(); // Prevent li click event from firing
+            deleteTask(index);
+        });
+
+        li.appendChild(deleteButton);
+        taskList.appendChild(li);
+    });
+}
+
+/**
+ * Adds a new task to the list.
+ */
+function addTask() {
+    const taskText = taskInput.value.trim();
+    if (taskText !== '') {
+        tasks.push({ text: taskText, completed: false });
+        taskInput.value = ''; // Clear the input field
+        renderTasks();
+    }
+}
+
+/**
+ * Toggles the completion status of a task.
+ * @param {number} index The index of the task in the `tasks` array.
+ */
+function toggleTaskCompletion(index) {
+    if (index >= 0 && index < tasks.length) {
+        tasks[index].completed = !tasks[index].completed;
+        renderTasks();
+    }
+}
+
+/**
+ * Deletes a task from the list.
+ * @param {number} index The index of the task to delete.
+ */
+function deleteTask(index) {
+    if (index >= 0 && index < tasks.length) {
+        tasks.splice(index, 1); // Remove 1 element at the given index
+        renderTasks();
+    }
+}
+
+/**
+ * Clears all tasks from the list.
+ */
+function clearAllTasks() {
+    tasks = []; // Reset the tasks array
+    renderTasks();
+}
+
+// --- Event Listeners ---
+addButton.addEventListener('click', addTask);
+clearAllButton.addEventListener('click', clearAllTasks);
+taskInput.addEventListener('keypress', (event) => {
+    if (event.key === 'Enter') {
+        addTask();
+    }
+});
+
+// --- Initial Render ---
+renderTasks();
+
